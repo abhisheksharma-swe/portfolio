@@ -297,3 +297,7 @@ export function useFormInput(initialValue = "", validate?: (value: string) => bo
 
   return { value, error, handleChange, reset };
 }
+
+// Export new hooks
+export { useFetch, clearFetchCache } from './use-fetch';
+export { useSubmit } from './use-submit';

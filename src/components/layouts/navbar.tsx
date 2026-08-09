@@ -53,6 +53,8 @@ export function Navbar() {
     };
   }, []);
 
+  const navDisabled = pathname.startsWith("/auth") || pathname.startsWith("/admin");
+
   const isActive = (href: string) => {
     if (href.startsWith("#")) {
       return activeHash === href.slice(1);
@@ -81,7 +83,7 @@ export function Navbar() {
           <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-500 rounded-lg flex items-center justify-center text-white font-bold text-sm">
             A
           </div>
-          <span className="hidden sm:inline">Portfolio</span>
+          <span className="hidden sm:inline">Abhishek</span>
         </Link>
 
         {/* Desktop Nav — centered without scroll */}
@@ -94,9 +96,15 @@ export function Navbar() {
                 "px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all duration-300 whitespace-nowrap flex-shrink-0",
                 isActive(link.href)
                   ? "text-white bg-gradient-to-r from-blue-600 to-blue-500 shadow-lg shadow-blue-500/20"
-                  : "text-slate-300 hover:text-white hover:bg-slate-700/30"
+                  : navDisabled
+                    ? "text-slate-500 cursor-not-allowed"
+                    : "text-slate-300 hover:text-white hover:bg-slate-700/30"
               )}
               onClick={(e) => {
+                if (navDisabled) {
+                  e.preventDefault();
+                  return;
+                }
                 e.preventDefault();
                 window.location.hash = link.href;
               }}
@@ -126,9 +134,14 @@ export function Navbar() {
           })}
           <motion.a
             href="#"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="ml-2 px-5 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-sm font-semibold transition-all duration-300 shadow-lg shadow-blue-600/30 hover:shadow-blue-600/50"
+            whileHover={{ scale: navDisabled ? 1 : 1.05 }}
+            whileTap={{ scale: navDisabled ? 1 : 0.95 }}
+            className={cn(
+              "ml-2 px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-300 shadow-lg shadow-blue-600/30",
+              navDisabled
+                ? "bg-slate-700 text-slate-500 cursor-not-allowed"
+                : "bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white hover:shadow-blue-600/50"
+            )}
           >
             Resume
           </motion.a>

@@ -5,7 +5,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import { Mail, Github, Linkedin, Send, MapPin } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -14,6 +14,7 @@ import { z } from "zod";
 import { useToast } from "@/src/components/ui/toast";
 import { contactService } from "@/src/services";
 import { SITE_CONFIG } from "@/src/constants";
+import { useSubmit } from "@/src/hooks/use-submit";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -32,30 +33,45 @@ const SOCIAL_LINKS = [
 ];
 
 export function ContactSection() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const { addToast } = useToast();
+  const { submit, loading, error: submitError, reset } = useSubmit({
+    onSuccess: () => {
+      addToast({
+        type: "success",
+        title: "Message Sent!",
+        description: "I'll get back to you as soon as possible.",
+        duration: 4000,
+      });
+    },
+    onError: (error) => {
+      addToast({
+        type: "error",
+        title: "Error",
+        description: error.message || "Failed to send message",
+        duration: 4000,
+      });
+    },
+  });
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-    reset,
+    reset: resetForm,
   } = useForm<ContactFormData>({ resolver: zodResolver(contactSchema) });
 
   const onSubmit = async (data: ContactFormData) => {
-    setIsSubmitting(true);
     try {
-      const response = await contactService.sendMessage(data);
-      if (response.success) {
-        addToast({ type: "success", title: "Message Sent!", description: "I'll get back to you as soon as possible.", duration: 4000 });
-        reset();
-      } else {
-        addToast({ type: "error", title: "Error", description: response.error || "Failed to send message", duration: 4000 });
-      }
-    } catch {
-      addToast({ type: "error", title: "Error", description: "An unexpected error occurred", duration: 4000 });
-    } finally {
-      setIsSubmitting(false);
+      await submit(async () => {
+        const response = await contactService.sendMessage(data);
+        if (!response.success) {
+          throw new Error(response.error || "Failed to send message");
+        }
+        resetForm();
+        return response;
+      });
+    } catch (error) {
+      // Error is handled by useSubmit onError callback
     }
   };
 
@@ -85,6 +101,12 @@ export function ContactSection() {
             transition={{ duration: 0.45 }}
           >
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              {submitError && (
+                <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-sm text-red-400">
+                  {submitError.message}
+                </div>
+              )}
+
               {/* Name */}
               <div>
                 <label className="block text-sm font-medium text-zinc-300 mb-1.5">Your Name</label>
@@ -135,11 +157,11 @@ export function ContactSection() {
 
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={loading}
                 className="w-full flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-blue-500 hover:bg-blue-400 text-white font-semibold text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {isSubmitting ? "Sending…" : "Send Message"}
-                <Send className="w-4 h-4" />
+                {loading ? "Sending…" : "Send Message"}
+                {!loading && <Send className="w-4 h-4" />}
               </button>
             </form>
           </motion.div>

@@ -1,12 +1,46 @@
 import NextAuth from "next-auth";
-import GithubProvider from "next-auth/providers/github";
+import CredentialsProvider from "next-auth/providers/credentials";
+import { logger } from "./logger";
+
+if (!process.env.NEXTAUTH_SECRET) {
+  throw new Error("Missing NEXTAUTH_SECRET. Please set it in environment variables.");
+}
+
+if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
+  throw new Error("Missing admin credentials. Please set ADMIN_USERNAME and ADMIN_PASSWORD.");
+}
+
+const adminUsername = process.env.ADMIN_USERNAME;
+const adminPassword = process.env.ADMIN_PASSWORD;
 
 export const authConfig = {
   providers: [
-    GithubProvider({
-      clientId: process.env.GITHUB_ID || "",
-      clientSecret: process.env.GITHUB_SECRET || "",
-      allowDangerousEmailAccountLinking: true,
+    CredentialsProvider({
+      name: "Admin Credentials",
+      credentials: {
+        username: { label: "Username", type: "text", placeholder: "admin" },
+        password: { label: "Password", type: "password", placeholder: "••••••••" },
+      },
+      async authorize(credentials) {
+        if (!credentials?.username || !credentials?.password) {
+          return null;
+        }
+
+        const isValid =
+          credentials.username === adminUsername &&
+          credentials.password === adminPassword;
+
+        if (!isValid) {
+          return null;
+        }
+
+        return {
+          id: "admin",
+          name: "Administrator",
+          email: `${adminUsername}@example.com`,
+          role: "admin",
+        };
+      },
     }),
   ],
   pages: {
@@ -14,10 +48,10 @@ export const authConfig = {
     error: "/auth/error",
   },
   callbacks: {
-    async jwt({ token, user, account }: any) {
+    async jwt({ token, user }: any) {
       if (user) {
         token.id = user.id;
-        token.role = "admin";
+        token.role = user.role ?? "admin";
       }
       return token;
     },
@@ -28,17 +62,31 @@ export const authConfig = {
       }
       return session;
     },
+    async redirect({ url, baseUrl }: any) {
+      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      return baseUrl;
+    },
   },
   session: {
-    strategy: "jwt" as const,
-    maxAge: 30 * 24 * 60 * 60,
+    strategy: "jwt",
+    maxAge: 30 * 24 * 60 * 60, // 30 days
+    updateAge: 24 * 60 * 60,    // Refresh every 24 hours
   },
   jwt: {
     maxAge: 30 * 24 * 60 * 60,
+    secret: process.env.NEXTAUTH_SECRET,
   },
   secret: process.env.NEXTAUTH_SECRET,
   trustHost: true,
   debug: process.env.NODE_ENV === "development",
+  events: {
+    async signIn({ user }: any) {
+      logger.info("User signed in", { userId: user.id });
+    },
+    async signOut() {
+      logger.info("User signed out");
+    },
+  },
 };
 
 const handler = NextAuth(authConfig);

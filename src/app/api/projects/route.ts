@@ -1,64 +1,97 @@
 import { prisma } from "@/src/lib/prisma";
 import { auth } from "@/src/lib/auth";
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { emptyProjects } from "@/src/constants/mock-data";
+import { ApiResponses, handleApiError, response } from "@/src/lib/api-response";
+import { ProjectSchema, DeleteSchema } from "@/src/lib/validation";
+import { logger } from "@/src/lib/logger";
 
 export async function GET() {
   try {
     const projects = await prisma.project.findMany({
       orderBy: { order: "asc" },
     });
-    return NextResponse.json(projects);
+    return response(ApiResponses.success(projects));
   } catch (error) {
-    // Return empty array if database is not available
-    return NextResponse.json(emptyProjects);
+    logger.error("Failed to fetch projects", { error });
+    return response(ApiResponses.success(emptyProjects));
   }
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return response(ApiResponses.unauthorized(), 401);
   }
 
   try {
-    const data = await req.json();
-    const project = await prisma.project.create({ data });
-    return NextResponse.json(project);
-  } catch (error) {
-    return NextResponse.json({ error: "Failed to create project" }, { status: 500 });
-  }
-}
+    const body = await req.json();
+    const validatedData = ProjectSchema.parse(body);
 
-export async function PUT(req: Request) {
-  const session = await auth();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  try {
-    const data = await req.json();
-    const project = await prisma.project.update({
-      where: { id: data.id },
-      data,
+    const project = await prisma.project.create({
+      data: {
+        title: validatedData.title,
+        description: validatedData.description,
+        image: validatedData.image,
+        technologies: validatedData.technologies || [],
+        liveUrl: validatedData.liveUrl,
+        githubUrl: validatedData.githubUrl,
+        featured: validatedData.featured || false,
+        order: validatedData.order || 0,
+      },
     });
-    return NextResponse.json(project);
+
+    logger.info("Project created", { projectId: project.id, title: project.title });
+    return response(ApiResponses.success(project), 201);
   } catch (error) {
-    return NextResponse.json({ error: "Failed to update project" }, { status: 500 });
+    const [errorResponse, statusCode] = handleApiError(error);
+    return response(errorResponse, statusCode);
   }
 }
 
-export async function DELETE(req: Request) {
+export async function PUT(req: NextRequest) {
   const session = await auth();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return response(ApiResponses.unauthorized(), 401);
   }
 
   try {
-    const { id } = await req.json();
-    await prisma.project.delete({ where: { id } });
-    return NextResponse.json({ success: true });
+    const body = await req.json();
+    const { id, ...updateData } = ProjectSchema.parse(body);
+
+    if (!id) {
+      return response(ApiResponses.badRequest("Project ID is required"), 400);
+    }
+
+    const project = await prisma.project.update({
+      where: { id },
+      data: updateData,
+    });
+
+    logger.info("Project updated", { projectId: id });
+    return response(ApiResponses.success(project));
   } catch (error) {
-    return NextResponse.json({ error: "Failed to delete project" }, { status: 500 });
+    const [errorResponse, statusCode] = handleApiError(error);
+    return response(errorResponse, statusCode);
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  const session = await auth();
+  if (!session) {
+    return response(ApiResponses.unauthorized(), 401);
+  }
+
+  try {
+    const body = await req.json();
+    const { id } = DeleteSchema.parse(body);
+
+    await prisma.project.delete({ where: { id } });
+
+    logger.info("Project deleted", { projectId: id });
+    return response(ApiResponses.success({ deleted: true }));
+  } catch (error) {
+    const [errorResponse, statusCode] = handleApiError(error);
+    return response(errorResponse, statusCode);
   }
 }

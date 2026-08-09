@@ -1,3 +1,4 @@
+// Existing exports
 export { Button } from "./button";
 export type { ButtonProps } from "./button";
 
@@ -32,3 +33,24 @@ export type { SpinnerProps } from "./spinner";
 export { ScrollProgressBar } from "./scroll-progress";
 export { ToastProvider, useToast } from "./toast";
 export type { Toast, ToastType } from "./toast";
+
+// NEW: Enhanced UI Components
+export { StatCard } from "./stat-card";
+export type { StatCardProps } from "./stat-card";
+
+export { Skeleton as SkeletonLoading, CardSkeleton, StatGridSkeleton, ListSkeleton, TableSkeleton } from "./skeleton-loading";
+
+export { Badge as BadgeStatus } from "./badge-status";
+export type { BadgeProps as BadgeStatusProps } from "./badge-status";
+
+export { EmptyState, EmptySkills, EmptyProjects, EmptyExperience, EmptyBlog, SearchEmpty, ErrorState, NoPermission } from "./empty-state-enhanced";
+export type { EmptyStateProps } from "./empty-state-enhanced";
+
+export { Timeline, SimpleTimeline } from "./timeline";
+export type { TimelineItem } from "./timeline";
+
+export { SkillsGrid, SkillStats } from "./skills-grid";
+export type { SkillItem } from "./skills-grid";
+
+export { DataTable, TableActions, TablePagination } from "./data-table";
+export type { ColumnDef } from "./data-table";

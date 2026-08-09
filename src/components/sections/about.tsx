@@ -7,6 +7,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Code2, Users, Briefcase, Trophy } from "lucide-react";
+import { StatCard } from "@/src/components/ui";
 
 const STATS = [
   { icon: Code2, value: "50+", label: "Projects Completed" },
@@ -45,25 +46,21 @@ export function AboutSection() {
 
         {/* Stats */}
         <motion.div
-          className="grid grid-cols-2 md:grid-cols-4 gap-4"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.1 }}
         >
-          {STATS.map((stat, i) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={i}
-                className="glass-card rounded-xl p-5 flex flex-col items-center text-center gap-2"
-              >
-                <Icon className="w-5 h-5 text-blue-500" />
-                <span className="text-2xl font-bold text-zinc-100">{stat.value}</span>
-                <span className="text-xs text-zinc-500">{stat.label}</span>
-              </div>
-            );
-          })}
+          {STATS.map((stat, i) => (
+            <StatCard
+              key={i}
+              icon={stat.icon}
+              value={stat.value}
+              label={stat.label}
+              variant={i % 2 === 0 ? "primary" : "secondary"}
+            />
+          ))}
         </motion.div>
 
         {/* Core Values */}

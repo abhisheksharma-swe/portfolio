@@ -13,8 +13,8 @@ describe('Authentication Tests', () => {
       // Test sign in button rendering
     })
 
-    it('handles GitHub OAuth flow', async () => {
-      // Mock GitHub OAuth
+    it('handles credentials sign-in flow', async () => {
+      // Mock credentials authentication
       const mockSignIn = jest.fn()
       expect(mockSignIn).toBeDefined()
     })

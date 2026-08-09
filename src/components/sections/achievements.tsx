@@ -6,14 +6,22 @@
 
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, BadgeCheck, Star, Code, Zap } from "lucide-react";
-import { ACHIEVEMENTS } from "@/src/constants";
 import { TabSwitcher } from "@/src/components/ui/tab-switcher";
 import { EmptyState } from "@/src/components/ui/empty-state";
 
 type AchievementType = "win" | "certificate" | "accomplishment";
+
+interface Achievement {
+  id: string;
+  type: AchievementType;
+  title: string;
+  description: string;
+  icon: string;
+  year: number;
+}
 
 const TABS = [
   { id: "win",           label: "Wins",            icon: <Trophy className="w-3.5 h-3.5" /> },
@@ -41,22 +49,46 @@ const ICON_BG: Record<AchievementType, string> = {
 
 const fadeTab = {
   initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.25, ease: "easeOut" } },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.25 } },
   exit:    { opacity: 0, y: -6, transition: { duration: 0.15 } },
 };
 
 export function AchievementsSection() {
   const [activeTab, setActiveTab] = useState<AchievementType>("win");
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchAchievements = async () => {
+      try {
+        const response = await fetch("/api/achievements");
+        const json = await response.json();
+        if (response.ok && json?.success && Array.isArray(json.data)) {
+          setAchievements(json.data);
+        } else {
+          console.error("Failed to load achievements payload:", json);
+          setAchievements([]);
+        }
+      } catch (error) {
+        console.error("Failed to fetch achievements:", error);
+        setAchievements([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAchievements();
+  }, []);
 
   const grouped = useMemo(() => {
-    const map: Record<AchievementType, typeof ACHIEVEMENTS[number][]> = {
+    const map: Record<AchievementType, Achievement[]> = {
       win: [], certificate: [], accomplishment: [],
     };
-    for (const a of ACHIEVEMENTS) {
-      (map[a.type] as typeof ACHIEVEMENTS[number][]).push(a as typeof ACHIEVEMENTS[number]);
+    for (const a of achievements) {
+      map[a.type].push(a);
     }
     return map;
-  }, []);
+  }, [achievements]);
 
   const tabsWithCounts = TABS.map((t) => ({
     ...t,
@@ -64,6 +96,24 @@ export function AchievementsSection() {
   }));
 
   const items = grouped[activeTab];
+
+  if (loading) {
+    return (
+      <section id="achievements" className="py-16 px-4 md:px-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
+              <span className="text-zinc-100">My </span>
+              <span className="text-blue-500">Achievements</span>
+            </h2>
+          </div>
+          <div className="text-center text-slate-400">Loading achievements...</div>
+        </div>
+      </section>
+    );
+  }
+
+  const hasAnyAchievements = achievements.length > 0;
 
   return (
     <section id="achievements" className="py-16 px-4 md:px-6">
@@ -76,61 +126,67 @@ export function AchievementsSection() {
           </h2>
         </div>
 
-        {/* Tab bar */}
-        <div className="flex justify-center mb-8">
-          <TabSwitcher
-            tabs={tabsWithCounts}
-            activeTab={activeTab}
-            onChange={(id) => setActiveTab(id as AchievementType)}
-          />
-        </div>
-
-        {/* Panel */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            variants={fadeTab}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            role="tabpanel"
-            id={`tabpanel-${activeTab}`}
-            aria-labelledby={`tab-${activeTab}`}
-          >
-            {items.length === 0 ? (
-              <EmptyState
-                title="Nothing here yet"
-                subtitle="Check back soon for updates."
+        {!hasAnyAchievements ? (
+          <EmptyState subtitle="Achievements will be displayed here once added by the admin." />
+        ) : (
+          <>
+            {/* Tab bar */}
+            <div className="flex justify-center mb-8">
+              <TabSwitcher
+                tabs={tabsWithCounts}
+                activeTab={activeTab}
+                onChange={(id) => setActiveTab(id as AchievementType)}
               />
-            ) : (
-              <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-                {items.map((item, idx) => (
-                  <motion.div
-                    key={item.id}
-                    className="glass-card rounded-xl p-5 space-y-3 hover:border-blue-500/20 transition-colors group"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: idx * 0.06, duration: 0.22 }}
-                  >
-                    {/* Icon */}
-                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${ICON_BG[activeTab]}`}>
-                      <AchievementIcon icon={item.icon} />
-                    </div>
+            </div>
 
-                    {/* Content */}
-                    <div>
-                      <h3 className="font-semibold text-zinc-100 text-sm">{item.title}</h3>
-                      <p className="text-xs text-zinc-400 mt-1 leading-relaxed">{item.description}</p>
-                    </div>
+            {/* Panel */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                variants={fadeTab}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                role="tabpanel"
+                id={`tabpanel-${activeTab}`}
+                aria-labelledby={`tab-${activeTab}`}
+              >
+                {items.length === 0 ? (
+                  <EmptyState
+                    title="Nothing here yet"
+                    subtitle="Check back soon for updates."
+                  />
+                ) : (
+                  <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    {items.map((item, idx) => (
+                      <motion.div
+                        key={item.id}
+                        className="glass-card rounded-xl p-5 space-y-3 hover:border-blue-500/20 transition-colors group"
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: idx * 0.06, duration: 0.22 }}
+                      >
+                        {/* Icon */}
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${ICON_BG[activeTab]}`}>
+                          <AchievementIcon icon={item.icon} />
+                        </div>
 
-                    {/* Year */}
-                    <span className="text-[10px] text-zinc-600">{item.year}</span>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
+                        {/* Content */}
+                        <div>
+                          <h3 className="font-semibold text-zinc-100 text-sm">{item.title}</h3>
+                          <p className="text-xs text-zinc-400 mt-1 leading-relaxed">{item.description}</p>
+                        </div>
+
+                        {/* Year */}
+                        <span className="text-[10px] text-zinc-600">{item.year}</span>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </>
+        )}
       </div>
     </section>
   );

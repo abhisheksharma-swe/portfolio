@@ -19,7 +19,7 @@ const containerVariants = {
 
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
 };
 
 const STATS = [
@@ -30,7 +30,7 @@ const STATS = [
 
 export function HeroSection() {
   return (
-    <section className="relative min-h-screen flex items-center pt-14">
+    <section id="hero" className="relative min-h-screen flex items-center pt-14">
       <div className="max-w-7xl mx-auto px-4 md:px-6 w-full py-16 md:py-20">
         {/* Two-column layout */}
         <div className="grid md:grid-cols-2 gap-12 items-center">

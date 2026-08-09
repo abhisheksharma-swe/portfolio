@@ -41,7 +41,7 @@ const RESOURCE_TYPE_COLORS: Record<string, string> = {
 
 const fadeTab = {
   initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.25, ease: "easeOut" } },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.25 } },
   exit:    { opacity: 0, y: -6, transition: { duration: 0.15 } },
 };
 
@@ -82,10 +82,7 @@ export function MoreSection() {
             aria-labelledby={`tab-${activeTab}`}
           >
             {activeTab === "tools" && (
-              TOOLS.length === 0 ? (
-                <EmptyState title="No tools listed yet." />
-              ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
                   {TOOLS.map((tool, idx) => (
                     <motion.div
                       key={tool.name}
@@ -110,14 +107,10 @@ export function MoreSection() {
                     </motion.div>
                   ))}
                 </div>
-              )
             )}
 
             {activeTab === "resources" && (
-              RESOURCES.length === 0 ? (
-                <EmptyState title="No resources listed yet." />
-              ) : (
-                <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
                   {RESOURCES.map((res, idx) => (
                     <motion.a
                       key={res.name}
@@ -140,7 +133,6 @@ export function MoreSection() {
                     </motion.a>
                   ))}
                 </div>
-              )
             )}
           </motion.div>
         </AnimatePresence>

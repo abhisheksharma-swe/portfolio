@@ -22,9 +22,11 @@ interface About {
 
 export default function AboutPage() {
   const { status } = useSession();
+
   const [about, setAbout] = useState<About | null>(null);
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -47,8 +49,10 @@ export default function AboutPage() {
     try {
       const res = await fetch("/api/about");
       const data = await res.json();
+
       if (data.id) {
         setAbout(data);
+
         setFormData({
           title: data.title,
           description: data.description,
@@ -71,8 +75,13 @@ export default function AboutPage() {
     try {
       const res = await fetch("/api/about", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: about?.id, ...formData }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          id: about?.id,
+          ...formData,
+        }),
       });
 
       if (res.ok) {
@@ -87,113 +96,153 @@ export default function AboutPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
+      <div className="flex items-center justify-center min-h-[400px]">
         <Spinner />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6">
+      {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
           About You
         </h1>
+
         <p className="text-slate-600 dark:text-slate-400 mt-1">
           Edit your personal information and bio
         </p>
       </div>
 
+      {/* Form */}
       <Card className="p-6">
         <form onSubmit={handleSubmit} className="space-y-6">
+
+          {/* Professional Title */}
           <div>
             <label className="block text-sm font-medium text-slate-900 dark:text-white mb-1">
               Professional Title
             </label>
+
             <Input
               type="text"
               value={formData.title}
               onChange={(e) =>
-                setFormData({ ...formData, title: e.target.value })
+                setFormData({
+                  ...formData,
+                  title: e.target.value,
+                })
               }
+              className="text-slate-900 dark:text-white"
               placeholder="e.g., Full Stack Developer"
               required
             />
+
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
               Your main professional title displayed at the top
             </p>
           </div>
 
+          {/* Short Description */}
           <div>
             <label className="block text-sm font-medium text-slate-900 dark:text-white mb-1">
               Short Description
             </label>
+
             <Input
               type="text"
               value={formData.description}
               onChange={(e) =>
-                setFormData({ ...formData, description: e.target.value })
+                setFormData({
+                  ...formData,
+                  description: e.target.value,
+                })
               }
+              className="text-slate-900 dark:text-white"
               placeholder="Brief description of what you do"
               required
             />
+
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
               One-liner about your expertise
             </p>
           </div>
 
+          {/* Bio */}
           <div>
             <label className="block text-sm font-medium text-slate-900 dark:text-white mb-1">
               Bio
             </label>
+
             <Textarea
               value={formData.bio}
               onChange={(e) =>
-                setFormData({ ...formData, bio: e.target.value })
+                setFormData({
+                  ...formData,
+                  bio: e.target.value,
+                })
               }
+              className="text-slate-900 dark:text-white"
               placeholder="Write a detailed bio about yourself..."
               required
               rows={6}
             />
+
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
               Your detailed biography displayed in the about section
             </p>
           </div>
 
+          {/* Profile Image */}
           <div>
             <label className="block text-sm font-medium text-slate-900 dark:text-white mb-1">
               Profile Image URL
             </label>
+
             <Input
               type="url"
               value={formData.profileImage}
               onChange={(e) =>
-                setFormData({ ...formData, profileImage: e.target.value })
+                setFormData({
+                  ...formData,
+                  profileImage: e.target.value,
+                })
               }
+              className="text-slate-900 dark:text-white"
               placeholder="https://..."
             />
+
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
               Your professional profile picture
             </p>
           </div>
 
+          {/* Resume */}
           <div>
             <label className="block text-sm font-medium text-slate-900 dark:text-white mb-1">
               Resume URL
             </label>
+
             <Input
               type="url"
               value={formData.resume}
               onChange={(e) =>
-                setFormData({ ...formData, resume: e.target.value })
+                setFormData({
+                  ...formData,
+                  resume: e.target.value,
+                })
               }
+              className="text-slate-900 dark:text-white"
               placeholder="https://..."
             />
+
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
               Link to your resume PDF
             </p>
           </div>
 
+          {/* Last Updated */}
           {about && (
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Last updated:{" "}
@@ -205,6 +254,7 @@ export default function AboutPage() {
             </p>
           )}
 
+          {/* Save */}
           <Button
             type="submit"
             disabled={isSaving}
@@ -213,6 +263,7 @@ export default function AboutPage() {
             <Save className="w-4 h-4 mr-2" />
             {isSaving ? "Saving..." : "Save Changes"}
           </Button>
+
         </form>
       </Card>
     </div>

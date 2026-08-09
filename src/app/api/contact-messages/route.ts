@@ -1,62 +1,106 @@
 import { prisma } from "@/src/lib/prisma";
 import { auth } from "@/src/lib/auth";
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
+import { ApiResponses, handleApiError, response } from "@/src/lib/api-response";
+import { ContactMessageSchema, ContactMessageUpdateSchema, DeleteSchema } from "@/src/lib/validation";
+import { logger } from "@/src/lib/logger";
+import { checkRateLimit, RATE_LIMIT_PRESETS } from "@/src/lib/rate-limit";
 
-export async function GET() {
+function getClientIp(request: NextRequest): string {
+  const forwarded = request.headers.get('x-forwarded-for');
+  return forwarded ? forwarded.split(',')[0].trim() : request.headers.get('x-real-ip') || 'unknown';
+}
+
+export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return response(ApiResponses.unauthorized(), 401);
   }
 
   try {
     const messages = await prisma.contactMessage.findMany({
       orderBy: { createdAt: "desc" },
     });
-    return NextResponse.json(messages);
+    return response(ApiResponses.success(messages));
   } catch (error) {
-    return NextResponse.json({ error: "Failed to fetch messages" }, { status: 500 });
+    logger.error("Failed to fetch messages", { error });
+    const [errorResponse, statusCode] = handleApiError(error);
+    return response(errorResponse, statusCode);
   }
 }
 
-export async function POST(req: Request) {
-  try {
-    const data = await req.json();
-    const message = await prisma.contactMessage.create({ data });
-    return NextResponse.json(message);
-  } catch (error) {
-    return NextResponse.json({ error: "Failed to save message" }, { status: 500 });
-  }
-}
+export async function POST(req: NextRequest) {
+  // Rate limit for public endpoint
+  const clientIp = getClientIp(req);
+  const key = `contact:${clientIp}`;
 
-export async function PUT(req: Request) {
-  const session = await auth();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!checkRateLimit(key, RATE_LIMIT_PRESETS.CONTACT)) {
+    logger.warn(`Rate limit exceeded for contact form from ${clientIp}`);
+    return response(ApiResponses.tooManyRequests(), 429);
   }
 
   try {
-    const data = await req.json();
-    const message = await prisma.contactMessage.update({
-      where: { id: data.id },
-      data,
+    const body = await req.json();
+    const validatedData = ContactMessageSchema.parse(body);
+
+    const message = await prisma.contactMessage.create({
+      data: {
+        name: validatedData.name,
+        email: validatedData.email,
+        subject: validatedData.subject,
+        message: validatedData.message,
+        phone: validatedData.phone,
+        status: "unread",
+      },
     });
-    return NextResponse.json(message);
+
+    logger.info("Contact message created", { messageId: message.id, email: message.email });
+    return response(ApiResponses.success(message), 201);
   } catch (error) {
-    return NextResponse.json({ error: "Failed to update message" }, { status: 500 });
+    const [errorResponse, statusCode] = handleApiError(error);
+    return response(errorResponse, statusCode);
   }
 }
 
-export async function DELETE(req: Request) {
+export async function PUT(req: NextRequest) {
   const session = await auth();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return response(ApiResponses.unauthorized(), 401);
   }
 
   try {
-    const { id } = await req.json();
-    await prisma.contactMessage.delete({ where: { id } });
-    return NextResponse.json({ success: true });
+    const body = await req.json();
+    const { id, status } = ContactMessageUpdateSchema.parse(body);
+
+    const message = await prisma.contactMessage.update({
+      where: { id },
+      data: { status },
+    });
+
+    logger.info("Message status updated", { messageId: id, status });
+    return response(ApiResponses.success(message));
   } catch (error) {
-    return NextResponse.json({ error: "Failed to delete message" }, { status: 500 });
+    const [errorResponse, statusCode] = handleApiError(error);
+    return response(errorResponse, statusCode);
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  const session = await auth();
+  if (!session) {
+    return response(ApiResponses.unauthorized(), 401);
+  }
+
+  try {
+    const body = await req.json();
+    const { id } = DeleteSchema.parse(body);
+
+    await prisma.contactMessage.delete({ where: { id } });
+
+    logger.info("Message deleted", { messageId: id });
+    return response(ApiResponses.success({ deleted: true }));
+  } catch (error) {
+    const [errorResponse, statusCode] = handleApiError(error);
+    return response(errorResponse, statusCode);
   }
 }

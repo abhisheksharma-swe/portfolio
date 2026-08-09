@@ -1,64 +1,97 @@
 import { prisma } from "@/src/lib/prisma";
 import { auth } from "@/src/lib/auth";
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { emptyExperience } from "@/src/constants/mock-data";
+import { ApiResponses, handleApiError, response } from "@/src/lib/api-response";
+import { ExperienceSchema, DeleteSchema } from "@/src/lib/validation";
+import { logger } from "@/src/lib/logger";
 
 export async function GET() {
   try {
     const experiences = await prisma.experience.findMany({
       orderBy: { order: "asc" },
     });
-    return NextResponse.json(experiences);
+    return response(ApiResponses.success(experiences));
   } catch (error) {
-    // Return empty array if database is not available
-    return NextResponse.json(emptyExperience);
+    logger.error("Failed to fetch experiences", { error });
+    return response(ApiResponses.success(emptyExperience));
   }
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return response(ApiResponses.unauthorized(), 401);
   }
 
   try {
-    const data = await req.json();
-    const experience = await prisma.experience.create({ data });
-    return NextResponse.json(experience);
-  } catch (error) {
-    return NextResponse.json({ error: "Failed to create experience" }, { status: 500 });
-  }
-}
+    const body = await req.json();
+    const validatedData = ExperienceSchema.parse(body);
 
-export async function PUT(req: Request) {
-  const session = await auth();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  try {
-    const data = await req.json();
-    const experience = await prisma.experience.update({
-      where: { id: data.id },
-      data,
+    const experience = await prisma.experience.create({
+      data: {
+        title: validatedData.title,
+        company: validatedData.company,
+        location: validatedData.location,
+        description: validatedData.description,
+        startDate: validatedData.startDate,
+        endDate: validatedData.endDate,
+        isCurrently: validatedData.isCurrently || false,
+        order: validatedData.order || 0,
+      },
     });
-    return NextResponse.json(experience);
+
+    logger.info("Experience created", { experienceId: experience.id, company: experience.company });
+    return response(ApiResponses.success(experience), 201);
   } catch (error) {
-    return NextResponse.json({ error: "Failed to update experience" }, { status: 500 });
+    const [errorResponse, statusCode] = handleApiError(error);
+    return response(errorResponse, statusCode);
   }
 }
 
-export async function DELETE(req: Request) {
+export async function PUT(req: NextRequest) {
   const session = await auth();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return response(ApiResponses.unauthorized(), 401);
   }
 
   try {
-    const { id } = await req.json();
-    await prisma.experience.delete({ where: { id } });
-    return NextResponse.json({ success: true });
+    const body = await req.json();
+    const { id, ...updateData } = ExperienceSchema.parse(body);
+
+    if (!id) {
+      return response(ApiResponses.badRequest("Experience ID is required"), 400);
+    }
+
+    const experience = await prisma.experience.update({
+      where: { id },
+      data: updateData,
+    });
+
+    logger.info("Experience updated", { experienceId: id });
+    return response(ApiResponses.success(experience));
   } catch (error) {
-    return NextResponse.json({ error: "Failed to delete experience" }, { status: 500 });
+    const [errorResponse, statusCode] = handleApiError(error);
+    return response(errorResponse, statusCode);
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  const session = await auth();
+  if (!session) {
+    return response(ApiResponses.unauthorized(), 401);
+  }
+
+  try {
+    const body = await req.json();
+    const { id } = DeleteSchema.parse(body);
+
+    await prisma.experience.delete({ where: { id } });
+
+    logger.info("Experience deleted", { experienceId: id });
+    return response(ApiResponses.success({ deleted: true }));
+  } catch (error) {
+    const [errorResponse, statusCode] = handleApiError(error);
+    return response(errorResponse, statusCode);
   }
 }

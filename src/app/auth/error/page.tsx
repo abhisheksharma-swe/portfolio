@@ -19,18 +19,16 @@ export default function AuthError({
             </div>
           </div>
 
-          <div className="text-center space-y-2">
+                  <div className="text-center space-y-2">
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
               Authentication Error
             </h1>
             <p className="text-slate-600 dark:text-slate-400">
-              {error === "OAuthSignin"
-                ? "Error occurred during sign-in. Please try again."
-                : error === "OAuthCallback"
-                  ? "Error occurred while processing the callback."
-                  : error === "SessionCallback"
-                    ? "Error occurred while processing the session."
-                    : "An error occurred. Please try again."}
+              {error === "CredentialsSignin"
+                ? "Invalid username or password."
+                : error === "AccessDenied"
+                  ? "Access denied. Please contact the administrator."
+                  : "An error occurred. Please try again."}
             </p>
           </div>
 

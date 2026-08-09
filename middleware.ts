@@ -1,13 +1,22 @@
-import { auth } from "@/src/lib/auth";
-import { NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+import { NextResponse, NextRequest } from "next/server";
+import { logger } from "@/src/lib/logger";
 
-export async function middleware(request: any) {
-  const { pathname } = request.nextUrl;
+export async function middleware(request: NextRequest) {
+  const { pathname, searchParams } = request.nextUrl;
+  const method = request.method;
 
-  // Protect admin routes
   if (pathname.startsWith("/admin")) {
-    const session = await auth();
-    if (!session) {
+    logger.info(`${method} ${pathname}${searchParams.toString() ? '?' + searchParams.toString() : ''}`);
+
+    const token = await getToken({
+      req: request,
+      secret: process.env.NEXTAUTH_SECRET,
+      secureCookie: process.env.NODE_ENV === "production",
+    });
+
+    if (!token) {
+      logger.warn(`Unauthorized access attempt to ${pathname}`);
       return NextResponse.redirect(new URL("/auth/signin", request.url));
     }
   }
