@@ -12,15 +12,11 @@ datasource db {
 model User {
   id            String   @id @default(auto()) @map("_id") @db.ObjectId
   email         String   @unique
-  githubId      String   @unique
   name          String?
   image         String?
   role          String   @default("admin")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
-
-  @@index([email])
-  @@index([githubId])
 }
 
 // About section content
@@ -100,7 +96,6 @@ model BlogPost {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  @@index([slug])
   @@index([published])
   @@index([publishedAt])
 }
