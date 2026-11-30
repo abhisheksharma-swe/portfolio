@@ -11,22 +11,20 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Github, Linkedin, Mail } from "lucide-react";
 import { cn } from "@/src/utils";
 import { SITE_CONFIG } from "@/src/constants";
+import { openMail } from "@/src/utils/open-mail";
+import { PROFILE } from "@/src/constants/profile";
 
 const NAV_LINKS = [
-  { name: "Home", href: "#hero" },
-  { name: "About", href: "#about" },
-  { name: "Skills", href: "#skills" },
-  { name: "Projects", href: "#projects" },
+  { name: "Work", href: "#work" },
   { name: "Experience", href: "#experience" },
-  { name: "Achievements", href: "#achievements" },
-  { name: "Education", href: "#education" },
+  { name: "Skills", href: "#skills" },
+  { name: "Certifications", href: "#certifications" },
   { name: "Contact", href: "#contact" },
-  { name: "More", href: "#more" },
 ];
 
 const SOCIAL_LINKS = [
-  { icon: Github, href: "https://github.com", label: "GitHub" },
-  { icon: Linkedin, href: "https://linkedin.com", label: "LinkedIn" },
+  { icon: Github, href: PROFILE.links.github, label: "GitHub" },
+  { icon: Linkedin, href: PROFILE.links.linkedin, label: "LinkedIn" },
   { icon: Mail, href: `mailto:${SITE_CONFIG.email}`, label: "Email" },
 ];
 
@@ -64,6 +62,8 @@ export function Navbar() {
     return false;
   };
 
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <header
       className={cn(
@@ -77,10 +77,10 @@ export function Navbar() {
         {/* Logo with gradient */}
         <Link
           href="/"
-          className="font-bold text-2xl bg-gradient-to-r from-blue-400 to-blue-500 bg-clip-text text-transparent hover:from-blue-300 hover:to-blue-400 transition-all duration-300 shrink-0 flex items-center gap-2"
+          className="font-bold text-2xl bg-gradient-to-r from-droid-400 to-droid-500 bg-clip-text text-transparent hover:from-droid-300 hover:to-droid-400 transition-all duration-300 shrink-0 flex items-center gap-2"
           aria-label="Portfolio home"
         >
-          <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-500 rounded-lg flex items-center justify-center text-white font-bold text-sm">
+          <div className="w-8 h-8 bg-gradient-to-br from-droid-600 to-droid-500 rounded-lg flex items-center justify-center text-slate-950 font-bold text-sm">
             A
           </div>
           <span className="hidden sm:inline">Abhishek</span>
@@ -95,7 +95,7 @@ export function Navbar() {
               className={cn(
                 "px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all duration-300 whitespace-nowrap flex-shrink-0",
                 isActive(link.href)
-                  ? "text-white bg-gradient-to-r from-blue-600 to-blue-500 shadow-lg shadow-blue-500/20"
+                  ? "text-slate-950 bg-gradient-to-r from-droid-600 to-droid-500 shadow-lg shadow-droid-500/20"
                   : navDisabled
                     ? "text-slate-500 cursor-not-allowed"
                     : "text-slate-300 hover:text-white hover:bg-slate-700/30"
@@ -122,34 +122,39 @@ export function Navbar() {
               <motion.a
                 key={s.label}
                 href={s.href}
-                target="_blank"
+                onClick={openMail}
+                target={s.href.startsWith("mailto:") ? undefined : "_blank"}
                 rel="noopener noreferrer"
                 aria-label={s.label}
                 whileHover={{ scale: 1.1, y: -2 }}
-                className="p-2.5 text-slate-400 hover:text-blue-300 transition-colors bg-slate-700/30 hover:bg-blue-600/30 rounded-lg"
+                className="p-2.5 text-slate-400 hover:text-droid-300 transition-colors bg-slate-700/30 hover:bg-droid-600/30 rounded-lg"
               >
                 <Icon className="w-4 h-4" />
               </motion.a>
             );
           })}
+          {PROFILE.links.resume && (
           <motion.a
-            href="#"
+            href={PROFILE.links.resume}
+            target="_blank"
+            rel="noopener noreferrer"
             whileHover={{ scale: navDisabled ? 1 : 1.05 }}
             whileTap={{ scale: navDisabled ? 1 : 0.95 }}
             className={cn(
-              "ml-2 px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-300 shadow-lg shadow-blue-600/30",
+              "ml-2 px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-300 shadow-lg shadow-droid-600/30",
               navDisabled
                 ? "bg-slate-700 text-slate-500 cursor-not-allowed"
-                : "bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white hover:shadow-blue-600/50"
+                : "bg-gradient-to-r from-droid-600 to-droid-500 hover:from-droid-500 hover:to-droid-400 text-slate-950 hover:shadow-droid-600/50"
             )}
           >
             Resume
           </motion.a>
+          )}
         </div>
 
         {/* Mobile toggle */}
         <motion.button
-          className="md:hidden p-2 text-slate-400 hover:text-blue-400 transition-colors bg-slate-700/30 hover:bg-slate-600/40 rounded-lg"
+          className="md:hidden p-2 text-slate-400 hover:text-droid-400 transition-colors bg-slate-700/30 hover:bg-slate-600/40 rounded-lg"
           onClick={() => setIsOpen(!isOpen)}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
@@ -179,7 +184,7 @@ export function Navbar() {
                 >
                   <Link
                     href={link.href}
-                    className="block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-blue-600/30 transition-all bg-slate-700/20"
+                    className="block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-droid-600/30 transition-all bg-slate-700/20"
                     onClick={(e) => {
                       e.preventDefault();
                       window.location.hash = link.href;
@@ -197,24 +202,29 @@ export function Navbar() {
                     <motion.a
                       key={s.label}
                       href={s.href}
-                      target="_blank"
+                      onClick={openMail}
+                      target={s.href.startsWith("mailto:") ? undefined : "_blank"}
                       rel="noopener noreferrer"
                       aria-label={s.label}
                       whileHover={{ scale: 1.1 }}
-                      className="p-2.5 text-slate-400 hover:text-blue-300 transition-colors bg-slate-700/30 hover:bg-blue-600/30 rounded-lg"
+                      className="p-2.5 text-slate-400 hover:text-droid-300 transition-colors bg-slate-700/30 hover:bg-droid-600/30 rounded-lg"
                     >
                       <Icon className="w-4 h-4" />
                     </motion.a>
                   );
                 })}
+                {PROFILE.links.resume && (
                 <motion.a
-                  href="#"
+                  href={PROFILE.links.resume}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="ml-auto px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-sm font-semibold transition-all shadow-lg shadow-blue-600/30"
+                  className="ml-auto px-4 py-2 rounded-lg bg-gradient-to-r from-droid-600 to-droid-500 hover:from-droid-500 hover:to-droid-400 text-slate-950 text-sm font-semibold transition-all shadow-lg shadow-droid-600/30"
                 >
                   Resume
                 </motion.a>
+                )}
               </div>
             </div>
           </motion.div>

@@ -4,7 +4,7 @@
 
 import { ContactFormData, ApiResponse } from "@/src/types";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "/api";
 
 /**
  * Generic fetch wrapper with error handling
@@ -23,9 +23,10 @@ async function fetchApi<T>(
     });
 
     if (!response.ok) {
+      const body = await response.json().catch(() => null);
       return {
         success: false,
-        error: `Error: ${response.statusText}`,
+        error: typeof body?.error === "string" ? body.error : `Error: ${response.statusText}`,
       };
     }
 
@@ -48,14 +49,14 @@ async function fetchApi<T>(
  */
 export const contactService = {
   async sendMessage(data: ContactFormData): Promise<ApiResponse<{ id: string }>> {
-    return fetchApi<{ id: string }>("/contact", {
+    return fetchApi<{ id: string }>("/contact-messages", {
       method: "POST",
       body: JSON.stringify(data),
     });
   },
 
   async getMessages() {
-    return fetchApi("/contact", {
+    return fetchApi("/contact-messages", {
       method: "GET",
     });
   },

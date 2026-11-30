@@ -262,12 +262,16 @@ export default function SkillsPage() {
                 </div>
                 <div className="flex gap-2">
                   <Button
+                    aria-label="Edit skill"
+                    title="Edit skill"
                     onClick={() => handleEdit(skill)}
                     className="bg-blue-600 hover:bg-blue-700 text-white p-2"
                   >
                     <Edit2 className="w-4 h-4" />
                   </Button>
                   <Button
+                    aria-label="Delete skill"
+                    title="Delete skill"
                     onClick={() => handleDelete(skill.id)}
                     className="bg-red-600 hover:bg-red-700 text-white p-2"
                   >

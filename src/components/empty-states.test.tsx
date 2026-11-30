@@ -53,14 +53,16 @@ describe('Empty States Components', () => {
 
     it('displays helpful description', () => {
       render(<EmptyBlog />)
-      expect(screen.getByText(/start writing|write and share/i)).toBeInTheDocument()
+      expect(
+        screen.getByText(/start sharing your thoughts and expertise through blog posts/i)
+      ).toBeInTheDocument()
     })
   })
 
   describe('EmptyAbout', () => {
     it('renders empty about message', () => {
       render(<EmptyAbout />)
-      expect(screen.getByText(/about section/i)).toBeInTheDocument()
+      expect(screen.getByText(/add your title/i)).toBeInTheDocument()
     })
   })
 })

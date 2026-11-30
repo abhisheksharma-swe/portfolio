@@ -1,4 +1,4 @@
-import NextAuth, { type AuthOptions } from "next-auth";
+import NextAuth, { getServerSession, type AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { logger } from "./logger";
 
@@ -6,11 +6,20 @@ const NEXTAUTH_SECRET = process.env.NEXTAUTH_SECRET || "dev-secret";
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "password";
 
-if (!process.env.NEXTAUTH_SECRET) {
-  logger.warn("NEXTAUTH_SECRET is missing; using fallback secret.");
-}
-if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
-  logger.warn("ADMIN_USERNAME or ADMIN_PASSWORD are missing; using default credentials.");
+if (process.env.NODE_ENV === "production") {
+  if (!process.env.NEXTAUTH_SECRET) {
+    throw new Error("Missing NEXTAUTH_SECRET in production. Set it in environment variables.");
+  }
+  if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
+    throw new Error("Missing ADMIN_USERNAME or ADMIN_PASSWORD in production.");
+  }
+} else {
+  if (!process.env.NEXTAUTH_SECRET) {
+    logger.warn("NEXTAUTH_SECRET is missing; using fallback secret for development.");
+  }
+  if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
+    logger.warn("ADMIN_USERNAME or ADMIN_PASSWORD are missing; using default development credentials.");
+  }
 }
 
 const adminUsername = ADMIN_USERNAME;
@@ -93,6 +102,7 @@ export const authConfig: AuthOptions = {
 
 const handler = NextAuth(authConfig);
 
-export const { auth, signIn, signOut } = handler;
+/** Current admin session on the server, or null when signed out. */
+export const auth = () => getServerSession(authConfig);
 export const GET = handler;
 export const POST = handler;

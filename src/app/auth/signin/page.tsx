@@ -46,8 +46,8 @@ export default function SignIn() {
       return;
     }
 
-    if (result?.ok && result.url) {
-      router.push(result.url);
+    if (result?.ok) {
+      router.push("/admin");
     }
   };
 

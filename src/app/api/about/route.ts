@@ -24,7 +24,19 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const validatedData = AboutSchema.parse(body);
+    const normalizedBody = {
+      ...body,
+      profileImage:
+        typeof body.profileImage === "string" && !body.profileImage.trim()
+          ? undefined
+          : body.profileImage,
+      resume:
+        typeof body.resume === "string" && !body.resume.trim()
+          ? undefined
+          : body.resume,
+    };
+
+    const validatedData = AboutSchema.parse(normalizedBody);
 
     // Get existing about record
     const existing = await prisma.about.findFirst();

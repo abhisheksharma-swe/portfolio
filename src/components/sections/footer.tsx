@@ -6,10 +6,16 @@
 
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Github, Linkedin, Mail } from "lucide-react";
 import { SITE_CONFIG } from "@/src/constants";
+import { openMail } from "@/src/utils/open-mail";
+import { PROFILE } from "@/src/constants/profile";
 
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/admin")) return null;
+
   return (
   <footer className="border-t border-zinc-800 py-3">
     <div className="mx-auto flex max-w-6xl items-center justify-between px-4">
@@ -24,8 +30,8 @@ export function Footer() {
       {/* Social */}
       <div className="flex items-center gap-1">
         {[
-          { icon: Github, href: "https://github.com", label: "GitHub" },
-          { icon: Linkedin, href: "https://linkedin.com", label: "LinkedIn" },
+          { icon: Github, href: PROFILE.links.github, label: "GitHub" },
+          { icon: Linkedin, href: PROFILE.links.linkedin, label: "LinkedIn" },
           { icon: Mail, href: `mailto:${SITE_CONFIG.email}`, label: "Email" },
         ].map((s) => {
           const Icon = s.icon;
@@ -34,7 +40,8 @@ export function Footer() {
             <a
               key={s.label}
               href={s.href}
-              target="_blank"
+              onClick={openMail}
+              target={s.href.startsWith("mailto:") ? undefined : "_blank"}
               rel="noopener noreferrer"
               aria-label={s.label}
               className="p-1.5 text-zinc-500 transition-colors hover:text-zinc-200"

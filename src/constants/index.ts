@@ -4,11 +4,10 @@
 
 export const SITE_CONFIG = {
   name: "Abhishek Sharma",
-  title: "Android & AI Developer",
-  description: "Production-ready mobile systems engineered with clean architecture. I turn complex problems into elegant, high-performance solutions.",
+  title: "Android Developer | Kotlin & Jetpack Compose",
+  description: "Abhishek Sharma, Android Developer in Mumbai. Production Kotlin and Jetpack Compose apps, Spring Boot APIs and on-device AI.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-  email: process.env.ADMIN_EMAIL || "admin@example.com",
-  phone: "+91 XXXXXXXXXX",
+  email: "abhi.official7058@gmail.com",
   currency: "USD",
   locale: "en-US",
 } as const;
@@ -38,16 +37,12 @@ export const SERVICES = [
 ] as const;
 
 export const TOOLS = [
-  { name: "VS Code", category: "editor" as const, icon: "vscode" },
   { name: "Android Studio", category: "editor" as const, icon: "android" },
   { name: "Git", category: "devtool" as const, icon: "git" },
+  { name: "GitHub", category: "platform" as const, icon: "github" },
   { name: "Postman", category: "devtool" as const, icon: "postman" },
   { name: "Docker", category: "devtool" as const, icon: "docker" },
-  { name: "Figma", category: "devtool" as const, icon: "figma" },
-  { name: "GitHub", category: "platform" as const, icon: "github" },
   { name: "Firebase", category: "platform" as const, icon: "firebase" },
-  { name: "Vercel", category: "platform" as const, icon: "vercel" },
-  { name: "Linear", category: "platform" as const, icon: "linear" },
 ] as const;
 
 export const RESOURCES = [

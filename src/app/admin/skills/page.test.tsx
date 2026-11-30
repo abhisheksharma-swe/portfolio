@@ -5,7 +5,9 @@ import SkillsPage from '@/src/app/admin/skills/page'
 import { useSession } from 'next-auth/react'
 
 jest.mock('next-auth/react')
-jest.mock('next/navigation')
+jest.mock('next/navigation', () => ({
+  redirect: jest.fn(),
+}))
 
 const mockUseSession = useSession as jest.Mock
 
@@ -16,7 +18,9 @@ describe('Admin Skills Page', () => {
       data: { user: { name: 'Test User' } },
       status: 'authenticated',
     })
-    global.fetch = jest.fn()
+    global.fetch = jest.fn().mockResolvedValue({
+      json: async () => [],
+    })
   })
 
   it('redirects unauthenticated users', () => {
@@ -133,14 +137,8 @@ describe('Admin Skills Page', () => {
       expect(screen.getByText('React')).toBeInTheDocument()
     })
 
-    const deleteButtons = screen.getAllByRole('button')
-    const deleteButton = deleteButtons.find((btn) =>
-      btn.querySelector('[class*="bg-red"]')
-    )
-
-    if (deleteButton) {
-      await user.click(deleteButton)
-    }
+    const deleteButton = await screen.findByRole('button', { name: /delete skill/i })
+    await user.click(deleteButton)
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(

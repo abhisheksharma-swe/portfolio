@@ -5,15 +5,17 @@
 
 "use client";
 
+import { PageHeading } from "@/src/components/ui/page-heading";
 import React from "react";
-import { motion } from "framer-motion";
-import { Mail, Github, Linkedin, Send, MapPin } from "lucide-react";
+import { Mail, Github, Linkedin, Send } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/src/components/ui/toast";
 import { contactService } from "@/src/services";
 import { SITE_CONFIG } from "@/src/constants";
+import { openMail } from "@/src/utils/open-mail";
+import { PROFILE, CONTACT_EMAIL } from "@/src/constants/profile";
 import { useSubmit } from "@/src/hooks/use-submit";
 
 const contactSchema = z.object({
@@ -26,10 +28,9 @@ const contactSchema = z.object({
 type ContactFormData = z.infer<typeof contactSchema>;
 
 const SOCIAL_LINKS = [
-  { icon: Github, label: "GitHub", href: "https://github.com" },
-  { icon: Linkedin, label: "LinkedIn", href: "https://linkedin.com" },
+  { icon: Github, label: "GitHub", href: PROFILE.links.github },
+  { icon: Linkedin, label: "LinkedIn", href: PROFILE.links.linkedin },
   { icon: Mail, label: "Email", href: `mailto:${SITE_CONFIG.email}` },
-  { icon: MapPin, label: "Location", href: "#" },
 ];
 
 export function ContactSection() {
@@ -58,6 +59,7 @@ export function ContactSection() {
     handleSubmit,
     formState: { errors },
     reset: resetForm,
+    getValues,
   } = useForm<ContactFormData>({ resolver: zodResolver(contactSchema) });
 
   const onSubmit = async (data: ContactFormData) => {
@@ -78,32 +80,32 @@ export function ContactSection() {
   return (
     <section id="contact" className="py-20 px-4 md:px-6">
       <div className="max-w-5xl mx-auto">
-        {/* Heading */}
-        <motion.div
-          className="text-center mb-14"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
-            <span className="text-zinc-100">Get In </span>
-            <span className="text-blue-500">Touch</span>
-          </h2>
-        </motion.div>
+        <PageHeading lead="Get In" accent="Touch" />
 
         <div className="grid md:grid-cols-2 gap-8">
           {/* Left: Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.45 }}
-          >
+          <div>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               {submitError && (
                 <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-sm text-red-400">
                   {submitError.message}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const { name, email, subject, message } = getValues();
+                      const query = new URLSearchParams({
+                        view: "cm",
+                        fs: "1",
+                        to: CONTACT_EMAIL,
+                        su: subject,
+                        body: `${message}\n\nFrom: ${name} <${email}>`,
+                      });
+                      window.open(`https://mail.google.com/mail/?${query}`, "_blank", "noopener,noreferrer");
+                    }}
+                    className="mt-2 block font-semibold underline text-droid-300"
+                  >
+                    Send this message with Gmail instead
+                  </button>
                 </div>
               )}
 
@@ -113,7 +115,7 @@ export function ContactSection() {
                 <input
                   type="text"
                   placeholder="Name"
-                  className="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 focus:border-blue-500 focus:outline-none text-zinc-100 placeholder-zinc-500 text-sm transition-colors"
+                  className="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 focus:border-droid-500 focus:outline-none text-zinc-100 placeholder-zinc-500 text-sm transition-colors"
                   {...register("name")}
                 />
                 {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name.message}</p>}
@@ -125,7 +127,7 @@ export function ContactSection() {
                 <input
                   type="email"
                   placeholder="Email"
-                  className="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 focus:border-blue-500 focus:outline-none text-zinc-100 placeholder-zinc-500 text-sm transition-colors"
+                  className="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 focus:border-droid-500 focus:outline-none text-zinc-100 placeholder-zinc-500 text-sm transition-colors"
                   {...register("email")}
                 />
                 {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>}
@@ -137,7 +139,7 @@ export function ContactSection() {
                 <input
                   type="text"
                   placeholder="What's this about?"
-                  className="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 focus:border-blue-500 focus:outline-none text-zinc-100 placeholder-zinc-500 text-sm transition-colors"
+                  className="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 focus:border-droid-500 focus:outline-none text-zinc-100 placeholder-zinc-500 text-sm transition-colors"
                   {...register("subject")}
                 />
                 {errors.subject && <p className="mt-1 text-xs text-red-400">{errors.subject.message}</p>}
@@ -149,7 +151,7 @@ export function ContactSection() {
                 <textarea
                   rows={5}
                   placeholder="Tell me about your project..."
-                  className="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 focus:border-blue-500 focus:outline-none text-zinc-100 placeholder-zinc-500 text-sm transition-colors resize-none"
+                  className="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 focus:border-droid-500 focus:outline-none text-zinc-100 placeholder-zinc-500 text-sm transition-colors resize-none"
                   {...register("message")}
                 />
                 {errors.message && <p className="mt-1 text-xs text-red-400">{errors.message.message}</p>}
@@ -158,25 +160,21 @@ export function ContactSection() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-blue-500 hover:bg-blue-400 text-white font-semibold text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-droid-500 hover:bg-droid-400 text-slate-950 font-semibold text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loading ? "Sending…" : "Send Message"}
                 {!loading && <Send className="w-4 h-4" />}
               </button>
             </form>
-          </motion.div>
+          </div>
 
           {/* Right: Connect with me */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.45, delay: 0.1 }}
-          >
+          <div>
             <div className="glass-card rounded-xl p-6 h-full space-y-6">
               <div>
                 <h3 className="text-lg font-semibold text-zinc-100 mb-1">Connect With Me</h3>
                 <p className="text-sm text-zinc-400">{SITE_CONFIG.email}</p>
+                <p className="text-sm text-zinc-500">{PROFILE.location}</p>
               </div>
 
               <div>
@@ -188,9 +186,10 @@ export function ContactSection() {
                       <a
                         key={s.label}
                         href={s.href}
-                        target="_blank"
+                        onClick={openMail}
+                        target={s.href.startsWith("mailto:") ? undefined : "_blank"}
                         rel="noopener noreferrer"
-                        className="flex items-center gap-3 px-4 py-3 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-blue-500/40 hover:text-blue-400 text-zinc-300 text-sm font-medium transition-colors"
+                        className="flex items-center gap-3 px-4 py-3 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-droid-500/40 hover:text-droid-400 text-zinc-300 text-sm font-medium transition-colors"
                       >
                         <Icon className="w-4 h-4" />
                         {s.label}
@@ -202,10 +201,10 @@ export function ContactSection() {
 
               <div className="pt-4 border-t border-white/5 text-sm text-zinc-500 space-y-1">
                 <p><span className="text-zinc-400 font-medium">Response time:</span> Typically within 24 hours</p>
-                <p><span className="text-zinc-400 font-medium">Availability:</span> Open for freelance &amp; collaborations</p>
+                <p><span className="text-zinc-400 font-medium">Availability:</span> {PROFILE.availability}</p>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

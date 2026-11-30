@@ -46,12 +46,12 @@ describe('Input Component', () => {
   })
 
   it('renders different input types', () => {
-    const { rerender } = render(<Input type="email" />)
+    const { rerender, container } = render(<Input type="email" />)
     let input = screen.getByRole('textbox') as HTMLInputElement
     expect(input.type).toBe('email')
 
     rerender(<Input type="password" />)
-    input = screen.getByRole('textbox') as HTMLInputElement
+    input = container.querySelector('input') as HTMLInputElement
     expect(input.type).toBe('password')
 
     rerender(<Input type="number" />)

@@ -86,6 +86,9 @@ export default function AboutPage() {
 
       if (res.ok) {
         await fetchAbout();
+      } else {
+        const errorData = await res.json().catch(() => null);
+        console.error("Failed to save about:", errorData || res.statusText);
       }
     } catch (error) {
       console.error("Failed to save about:", error);

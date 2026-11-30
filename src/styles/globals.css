@@ -42,15 +42,15 @@ h1, h2, h3, h4, h5, h6 {
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(ellipse 100% 50% at 50% 0%, rgba(30, 58, 138, 0.20) 0%, transparent 70%),
-    radial-gradient(ellipse 80% 40% at 50% 110%, rgba(37, 99, 235, 0.12) 0%, transparent 70%);
+    radial-gradient(ellipse 100% 50% at 50% 0%, rgba(16, 94, 66, 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 40% at 50% 110%, rgba(61, 220, 132, 0.08) 0%, transparent 70%);
 }
 
 /* ===== SCROLLBAR ===== */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+::-webkit-scrollbar-thumb:hover { background: #3ddc84; }
 
 /* ===== SCROLLBAR VARIANTS FOR TABS ===== */
 .scrollbar-hide {
@@ -68,7 +68,7 @@ h1, h2, h3, h4, h5, h6 {
 .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.5); }
 .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(59, 130, 246, 0.8); }
 
-.scrollbar-thumb-blue-500::-webkit-scrollbar-thumb { background: #3b82f6; }
+.scrollbar-thumb-blue-500::-webkit-scrollbar-thumb { background: #3ddc84; }
 .scrollbar-track-zinc-900::-webkit-scrollbar-track { background: #27272a; }
 
 /* ===== TYPOGRAPHY HELPERS ===== */
@@ -76,7 +76,7 @@ h1, h2, h3, h4, h5, h6 {
   color: #f4f4f5;
 }
 .heading-split-blue span {
-  color: #3b82f6;
+  color: #3ddc84;
 }
 
 /* ===== GLASS CARD ===== */
@@ -126,25 +126,53 @@ h1, h2, h3, h4, h5, h6 {
   box-sizing: border-box;
 }
 
-.text-accent { color: #3b82f6; }
-.bg-accent { background-color: #3b82f6; }
+.text-accent { color: #3ddc84; }
+.bg-accent { background-color: #3ddc84; }
 
-/* Tab Content Adjustments */
-.tab-content section {
-  min-height: auto !important;
-  padding-top: 3rem;
-  padding-bottom: 3rem;
-}
-
-@media (min-width: 768px) {
-  .tab-content section {
-    padding-top: 4rem;
-    padding-bottom: 4rem;
-  }
+/* Keep section headings clear of the fixed navbar */
+section[id] {
+  scroll-margin-top: 4rem;
 }
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 640px) {
   h1 { font-size: 2rem; line-height: 2.5rem; }
   h2 { font-size: 1.5rem; line-height: 2rem; }
+}
+
+/* ===== HERO ===== */
+.hero-glow {
+  isolation: isolate;
+}
+/* the glow sits on its own layer, so fading it never dims the content */
+.hero-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 80% 25%, rgba(61, 220, 132, 0.22), transparent 45%),
+    radial-gradient(circle at 5% 85%, rgba(20, 184, 166, 0.18), transparent 45%);
+  /* fade the glow out so there is no hard edge into the next section */
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent);
+}
+.phone {
+  border: 8px solid #05070d;
+  border-radius: 2.25rem;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* Entrance moves content but never hides it */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 0.6s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+@keyframes rise {
+  from { transform: translateY(16px); }
+  to { transform: none; }
 }

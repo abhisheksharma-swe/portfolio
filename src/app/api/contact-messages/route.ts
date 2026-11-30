@@ -4,6 +4,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { ApiResponses, handleApiError, response } from "@/src/lib/api-response";
 import { ContactMessageSchema, ContactMessageUpdateSchema, DeleteSchema } from "@/src/lib/validation";
 import { logger } from "@/src/lib/logger";
+import { isMailConfigured, sendContactEmail } from "@/src/lib/mailer";
 import { checkRateLimit, RATE_LIMIT_PRESETS } from "@/src/lib/rate-limit";
 
 function getClientIp(request: NextRequest): string {
@@ -43,19 +44,46 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const validatedData = ContactMessageSchema.parse(body);
 
-    const message = await prisma.contactMessage.create({
-      data: {
-        name: validatedData.name,
-        email: validatedData.email,
-        subject: validatedData.subject,
-        message: validatedData.message,
-        phone: validatedData.phone,
-        status: "unread",
-      },
-    });
 
-    logger.info("Contact message created", { messageId: message.id, email: message.email });
-    return response(ApiResponses.success(message), 201);
+    // Deliver by email, and keep a copy for the admin panel when a database exists
+    let emailed = false;
+    let saved = false;
+
+    if (isMailConfigured()) {
+      try {
+        await sendContactEmail(validatedData);
+        emailed = true;
+      } catch (error) {
+        logger.error("Failed to email contact message", { error: String(error) });
+      }
+    }
+
+    if (process.env.DATABASE_URL) {
+      try {
+        await prisma.contactMessage.create({
+          data: {
+            name: validatedData.name,
+            email: validatedData.email,
+            subject: validatedData.subject,
+            message: validatedData.message,
+            phone: validatedData.phone,
+            status: "unread",
+          },
+        });
+        saved = true;
+      } catch (error) {
+        logger.error("Failed to save contact message", { error: String(error) });
+      }
+    }
+
+    if (!emailed && !saved) {
+      return response(
+        ApiResponses.error("Your message could not be sent. Please email me directly.", 503, "DELIVERY_FAILED"),
+        503,
+      );
+    }
+
+    return response(ApiResponses.success({ emailed, saved }), 201);
   } catch (error) {
     const [errorResponse, statusCode] = handleApiError(error);
     return response(errorResponse, statusCode);

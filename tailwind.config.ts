@@ -8,6 +8,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        droid: { 300: "#86efac", 400: "#5ee6a0", 500: "#3ddc84", 600: "#22c55e" },
         primary: "#1e293b",
         accent: "#0ea5e9",
         success: "#10b981",

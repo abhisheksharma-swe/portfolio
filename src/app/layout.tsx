@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_CONFIG.name}`,
   },
   description: SITE_CONFIG.description,
-  keywords: ["Android Developer", "AI Engineer", "Full Stack Developer", "Mobile Development", "Kotlin", "React", "Node.js"],
+  keywords: ["Android Developer", "Kotlin", "Jetpack Compose", "Spring Boot", "TensorFlow Lite", "Mumbai"],
   authors: [{ name: SITE_CONFIG.name, url: SITE_CONFIG.url }],
   creator: SITE_CONFIG.name,
   openGraph: {
@@ -32,7 +32,6 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${SITE_CONFIG.name} | ${SITE_CONFIG.title}`,
     description: SITE_CONFIG.description,
-    creator: "@abhishek",
   },
   robots: { index: true, follow: true },
 };
@@ -50,9 +49,9 @@ export default function RootLayout({
         <div className="page-glow" aria-hidden="true" />
         <SessionProvider>
           <ToastProvider>
-            <div className="flex flex-col h-screen">
+            <div className="flex flex-col min-h-screen">
               <Navbar />
-              <main className="flex-1 relative z-10 overflow-hidden">{children}</main>
+              <main className="flex-1 relative z-10">{children}</main>
             </div>
             <Footer />
           </ToastProvider>
