@@ -6,6 +6,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Github, Linkedin, Mail } from "lucide-react";
@@ -78,9 +79,14 @@ export function Navbar() {
           className="font-bold text-2xl bg-gradient-to-r from-droid-400 to-droid-500 bg-clip-text text-transparent hover:from-droid-300 hover:to-droid-400 transition-all duration-300 shrink-0 flex items-center gap-2"
           aria-label="Portfolio home"
         >
-          <div className="w-8 h-8 bg-gradient-to-br from-droid-600 to-droid-500 rounded-lg flex items-center justify-center text-slate-950 font-bold text-sm">
-            A
-          </div>
+          <Image
+            src="/me.jpg"
+            alt={SITE_CONFIG.name}
+            width={40}
+            height={40}
+            priority
+            className="w-10 h-10 rounded-full object-cover border-2 border-droid-500"
+          />
           <span className="hidden sm:inline">Abhishek</span>
         </Link>
 
