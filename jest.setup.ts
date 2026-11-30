@@ -1,14 +1,5 @@
 import '@testing-library/jest-dom'
 
-// Mock next-auth
-jest.mock('next-auth/react', () => ({
-  useSession: jest.fn(() => ({
-    data: null,
-    status: 'unauthenticated',
-  })),
-  SessionProvider: ({ children }: any) => children,
-}))
-
 // Mock next/navigation
 jest.mock('next/navigation', () => ({
   useRouter: () => ({

@@ -7,7 +7,6 @@ import "../styles/globals.css";
 import { Navbar } from "@/src/components/layouts/navbar";
 import { Footer } from "@/src/components/sections/footer";
 import { ToastProvider } from "@/src/components/ui/toast";
-import { SessionProvider } from "@/src/components/session-provider";
 import { SITE_CONFIG } from "@/src/constants";
 
 export const metadata: Metadata = {
@@ -47,7 +46,6 @@ export default function RootLayout({
       <body className="bg-slate-950 text-slate-50 antialiased min-h-screen flex flex-col" suppressHydrationWarning>
         {/* Ambient blue glow overlay */}
         <div className="page-glow" aria-hidden="true" />
-        <SessionProvider>
           <ToastProvider>
             <div className="flex flex-col min-h-screen">
               <Navbar />
@@ -55,7 +53,6 @@ export default function RootLayout({
             </div>
             <Footer />
           </ToastProvider>
-        </SessionProvider>
       </body>
     </html>
   );

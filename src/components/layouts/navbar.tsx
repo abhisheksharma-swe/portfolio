@@ -51,7 +51,7 @@ export function Navbar() {
     };
   }, []);
 
-  const navDisabled = pathname.startsWith("/auth") || pathname.startsWith("/admin");
+  const navDisabled = false;
 
   const isActive = (href: string) => {
     if (href.startsWith("#")) {
@@ -61,8 +61,6 @@ export function Navbar() {
     if (href !== "/" && pathname.includes(href)) return true;
     return false;
   };
-
-  if (pathname.startsWith("/admin")) return null;
 
   return (
     <header

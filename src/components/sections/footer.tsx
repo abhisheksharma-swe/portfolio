@@ -6,16 +6,12 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Github, Linkedin, Mail } from "lucide-react";
 import { SITE_CONFIG } from "@/src/constants";
 import { openMail } from "@/src/utils/open-mail";
 import { PROFILE } from "@/src/constants/profile";
 
 export function Footer() {
-  const pathname = usePathname();
-  if (pathname?.startsWith("/admin")) return null;
-
   return (
   <footer className="border-t border-zinc-800 py-3">
     <div className="mx-auto flex max-w-6xl items-center justify-between px-4">
