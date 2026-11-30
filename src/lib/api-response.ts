@@ -120,6 +120,11 @@ export function handleApiError(error: unknown): [ApiErrorResponse, number] {
     return [ApiResponses.error(error.message, error.statusCode, error.code, error.details), error.statusCode];
   }
 
+  // Zod validation errors are the sender's mistake, not a server fault
+  if (error instanceof Error && error.name === 'ZodError') {
+    return [ApiResponses.badRequest('Please check the form fields and try again'), 400];
+  }
+
   if (error instanceof SyntaxError) {
     logger.warn({
       message: 'Invalid JSON in request body',
